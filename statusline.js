@@ -20,7 +20,7 @@ function parseYaml(text) {
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
-    const stripped = raw.replace(/#.*$/, "").trimEnd();
+    const stripped = raw.replace(/#.*$/m, "").trimEnd();
     if (!stripped.trim()) continue;
 
     const indent = raw.search(/\S/);
@@ -47,7 +47,7 @@ function parseYaml(text) {
         let j = i + 1;
         while (j < lines.length) {
           const nRaw = lines[j];
-          const nStripped = nRaw.replace(/#.*$/, "").trimEnd();
+          const nStripped = nRaw.replace(/#.*$/m, "").trimEnd();
           if (!nStripped.trim()) { j++; continue; }
           const nIndent = nRaw.search(/\S/);
           const nContent = nStripped.trim();
@@ -72,9 +72,9 @@ function parseYaml(text) {
       if (value === null) {
         // Peek: is the next line a list item or a nested map?
         let nextI = i + 1;
-        while (nextI < lines.length && !lines[nextI].replace(/#.*$/, "").trim()) nextI++;
+        while (nextI < lines.length && !lines[nextI].replace(/#.*$/m, "").trim()) nextI++;
         if (nextI < lines.length) {
-          const nextLine = lines[nextI].replace(/#.*$/, "").trim();
+          const nextLine = lines[nextI].replace(/#.*$/m, "").trim();
           if (nextLine.startsWith("- ")) {
             const arr = [];
             parent.obj[key] = arr;
