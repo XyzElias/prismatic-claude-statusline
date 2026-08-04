@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg?v=1.1" alt="Prismatic — a truecolor, highly customizable status line for Claude Code" width="100%">
+<img src="assets/banner.svg?v=1.2" alt="Prismatic — a truecolor, highly customizable status line for Claude Code" width="100%">
 
 # Prismatic — Claude Code Status Line
 
@@ -20,12 +20,12 @@
 
 ## What is this?
 
-Claude Code lets you replace the bar at the bottom of the screen with the output of any script. This is a single, self-contained Node.js script (`statusline.js`) that turns that bar into a row of **gradient "pills"** showing your model, working directory, Git branch, context-window usage, subscription usage, session diff, cost, and elapsed time — wrapped in a rounded frame.
+Claude Code lets you replace the bar at the bottom of the screen with the output of any script. This is a single, self-contained Node.js script (`statusline.js`) that turns that bar into a row of **gradient "pills"** showing your model, reasoning effort, working directory, Git branch, context-window usage, subscription usage, session diff, cost, and elapsed time — wrapped in a rounded frame.
 
 <div align="center">
-<img src="assets/demo.svg?v=1.1" alt="Animated demo: gradient pills popping into the status line one after another" width="100%">
+<img src="assets/demo.svg?v=1.2" alt="Animated demo: gradient pills popping into the status line one after another" width="100%">
 <br>
-<em>Pills for model, path, branch, context, usage, diff, cost and time — in a rounded frame.</em>
+<em>Pills for model, effort, path, branch, context, usage, diff, cost and time — in a rounded frame.</em>
 </div>
 
 - **No dependencies.** One `.js` file. No `npm install`, no packages, nothing to keep updated.
@@ -85,6 +85,7 @@ On first run the script creates `~/.claude/statusline_config.yml` with sensible 
 ## Features
 
 - 🎨 **Per-model gradient themes** — the model name is tinted with a two-color gradient, so you can tell Opus from Sonnet from Haiku from Fable at a glance.
+- ⚡ **Live reasoning-effort pill** — shows the current effort level (`low` → `max`), updating the moment you change it with `/effort`. Each level has its own color. Auto-hides on models without the effort parameter.
 - 🌿 **Live Git branch** — the branch of your working directory, right in the status line. Auto-hides when you're not inside a repository; reads `.git` directly, so it adds no latency and needs no `git` on your PATH.
 - 📊 **Color-coded context bar** — green when you have room, shading through yellow and orange to red as the context window fills.
 - 📈 **Subscription usage** — shows your Claude Pro/Max 5-hour rate-limit percentage and reset time. Automatically hidden on API / pay-per-use plans.
@@ -95,19 +96,20 @@ On first run the script creates `~/.claude/statusline_config.yml` with sensible 
 ## Anatomy
 
 <div align="center">
-<img src="assets/anatomy.svg?v=1.1" alt="Labeled diagram of every status line segment" width="100%">
+<img src="assets/anatomy.svg?v=1.2" alt="Labeled diagram of every status line segment" width="100%">
 </div>
 
 | # | Segment | What it shows | Source |
 |---|---------|---------------|--------|
 | 1 | **MODEL** | Active model name, tinted by a per-model gradient | `model.display_name` |
-| 2 | **PATH** | Working directory (last *N* folders) | `workspace.current_dir` |
-| 3 | **BRANCH** | Current Git branch *(hidden outside a repo)* | `.git/HEAD` |
-| 4 | **CONTEXT** | Context window used, with a color-coded bar | `context_window.used_percentage` |
-| 5 | **USAGE** | Pro/Max rate-limit % + reset time *(hidden on API plans)* | `rate_limits.five_hour` |
-| 6 | **DIFF** | Lines added / removed this session | `cost.total_lines_*` |
-| 7 | **COST** | Estimated cost of the **current session** | `cost.total_cost_usd` |
-| 8 | **TIME** | Session duration | `cost.total_duration_ms` |
+| 2 | **EFFORT** | Reasoning-effort level *(hidden when unsupported)* | `effort.level` |
+| 3 | **PATH** | Working directory (last *N* folders) | `workspace.current_dir` |
+| 4 | **BRANCH** | Current Git branch *(hidden outside a repo)* | `.git/HEAD` |
+| 5 | **CONTEXT** | Context window used, with a color-coded bar | `context_window.used_percentage` |
+| 6 | **USAGE** | Pro/Max rate-limit % + reset time *(hidden on API plans)* | `rate_limits.five_hour` |
+| 7 | **DIFF** | Lines added / removed this session | `cost.total_lines_*` |
+| 8 | **COST** | Estimated cost of the **current session** | `cost.total_cost_usd` |
+| 9 | **TIME** | Session duration | `cost.total_duration_ms` |
 
 Every segment can be reordered, renamed, or turned off. See [Configuration](docs/configuration.md).
 
@@ -115,7 +117,7 @@ Every segment can be reordered, renamed, or turned off. See [Configuration](docs
 
 <div align="center">
 
-<img src="assets/hero.svg?v=1.1" alt="A full status line in a terminal window" width="100%">
+<img src="assets/hero.svg?v=1.2" alt="A full status line in a terminal window" width="100%">
 
 <br><br>
 
@@ -133,7 +135,7 @@ Two ways to configure:
 - **By hand:** edit `~/.claude/statusline_config.yml` directly. Every option is documented in [`docs/configuration.md`](docs/configuration.md) and in the comments of the file itself.
 
 <div align="center">
-<a href="https://xyzelias.github.io/prismatic-claude-statusline/config-editor.html"><img src="assets/config-editor.png?v=1.1" alt="The visual config editor: a live preview at the top, with cards for style, segments, colors and per-model gradients below" width="92%"></a>
+<a href="https://xyzelias.github.io/prismatic-claude-statusline/config-editor.html"><img src="assets/config-editor.png?v=1.2" alt="The visual config editor: a live preview at the top, with cards for style, segments, colors and per-model gradients below" width="92%"></a>
 <br>
 <em>The visual editor — live preview on top, drag-to-reorder segments, color pickers and model gradients below.</em>
 </div>
@@ -156,7 +158,7 @@ curl -fsSL https://raw.githubusercontent.com/XyzElias/prismatic-claude-statuslin
 curl.exe -fsSL https://raw.githubusercontent.com/XyzElias/prismatic-claude-statusline/main/statusline.js -o "$HOME\.claude\statusline.js"
 ```
 
-Your `statusline_config.yml` is **never overwritten**, so every customization survives. When a new release adds a segment or color (like the **BRANCH** pill in v1.1), the script **migrates your config automatically**: on the next run it inserts only the new keys — with their default values and comments — and leaves every existing line, comment and custom value exactly as it was. The migration is idempotent, so running it again changes nothing.
+Your `statusline_config.yml` is **never overwritten**, so every customization survives. When a new release adds a segment or color (like the **EFFORT** pill in v1.2, or the **BRANCH** pill in v1.1), the script **migrates your config automatically**: on the next run it inserts only the new keys — with their default values and comments — and leaves every existing line, comment and custom value exactly as it was. The migration is idempotent, so running it again changes nothing.
 
 That means upgrading is a single command: download the new `statusline.js`, and your config grows to match it on the next message — nothing to merge by hand, nothing to reset. (See [the new keys for any release](docs/configuration.md#segments-pills).)
 

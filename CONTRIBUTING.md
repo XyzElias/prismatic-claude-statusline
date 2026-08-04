@@ -16,7 +16,7 @@ Thanks for your interest in **Prismatic**! Issues and pull requests are very wel
 
 1. **Edit `statusline.js`** for behavior/segments/colors. Test it with mock input:
    ```bash
-   echo '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/a/b"},"context_window":{"used_percentage":42,"context_window_size":1000000},"cost":{"total_cost_usd":1.85,"total_lines_added":10,"total_lines_removed":2,"total_duration_ms":60000}}' | node statusline.js
+   echo '{"model":{"display_name":"Opus"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"/a/b"},"context_window":{"used_percentage":42,"context_window_size":1000000},"cost":{"total_cost_usd":1.85,"total_lines_added":10,"total_lines_removed":2,"total_duration_ms":60000}}' | node statusline.js
    ```
 2. **If you change the README images**, regenerate them:
    ```bash

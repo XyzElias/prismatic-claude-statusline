@@ -142,22 +142,29 @@ pills:
     label: MODEL
     order: 1
 
+  # Reasoning effort of the current session. Auto-hides when the model does not
+  # support the effort parameter. Colored per level (colors.effort_levels).
+  effort:
+    enabled: true
+    label: EFFORT
+    order: 2
+
   path:
     enabled: true
     label: PATH
-    order: 2
+    order: 3
 
   # Current Git branch of the working directory. Auto-hides when the directory
   # is not inside a Git repository.
   branch:
     enabled: true
     label: BRANCH
-    order: 3
+    order: 4
 
   context:
     enabled: true
     label: CONTEXT
-    order: 4
+    order: 5
     bar_width: 10
 
   # Subscription usage (Claude Pro/Max). Auto-hides on API/pay-per-use plans,
@@ -165,25 +172,25 @@ pills:
   rate:
     enabled: true
     label: USAGE
-    order: 5
+    order: 6
     bar_width: 10
     show_seven_day: false   # also show the 7-day window next to the 5-hour one
 
   diff:
     enabled: true
     label: DIFF
-    order: 6
+    order: 7
 
   # Estimated cost of the CURRENT session (client-side estimate from Claude Code).
   cost:
     enabled: true
     label: COST
-    order: 7
+    order: 8
 
   time:
     enabled: true
     label: TIME
-    order: 8
+    order: 9
 
 colors:
   pill_bg: [58, 62, 72]
@@ -205,6 +212,15 @@ colors:
     haiku: [[255, 140, 60], [255, 90, 140]]
     fable: [[64, 224, 208], [255, 198, 88]]
     default: [[200, 200, 230], [240, 240, 255]]
+
+  # Per-level effort colors as [[startRGB], [endRGB]]. Repeat the same color
+  # for a flat pill, or use two for a gradient.
+  effort_levels:
+    low:    [[238, 212, 141], [243, 225, 175]]
+    medium: [[183, 189, 248], [205, 209, 250]]
+    high:   [[120, 171, 244], [120, 171, 244]]
+    xhigh:  [[180, 150, 240], [205, 175, 250]]
+    max:    [[240, 140, 140], [240, 140, 140]]
 
   # Progress-bar / percentage colors by fill level (first match wins).
   thresholds:
@@ -263,6 +279,31 @@ const MIGRATIONS = [
     section: "colors",
     key: "branch",
     block: "  branch: [180, 160, 255]\n",
+  },
+  {
+    section: "pills",
+    key: "effort",
+    block:
+      "  # Reasoning effort of the current session (added in v1.2). Auto-hides\n" +
+      "  # when the model does not support the effort parameter. The fractional\n" +
+      "  # order slots it between model and path without renumbering your pills.\n" +
+      "  effort:\n" +
+      "    enabled: true\n" +
+      "    label: EFFORT\n" +
+      "    order: 1.5\n",
+  },
+  {
+    section: "colors",
+    key: "effort_levels",
+    block:
+      "  # Per-level effort colors (added in v1.2) as [[startRGB], [endRGB]] —\n" +
+      "  # repeat the same color for a flat pill, or use two for a gradient.\n" +
+      "  effort_levels:\n" +
+      "    low:    [[238, 212, 141], [243, 225, 175]]\n" +
+      "    medium: [[183, 189, 248], [205, 209, 250]]\n" +
+      "    high:   [[120, 171, 244], [120, 171, 244]]\n" +
+      "    xhigh:  [[180, 150, 240], [205, 175, 250]]\n" +
+      "    max:    [[240, 140, 140], [240, 140, 140]]\n",
   },
 ];
 
@@ -462,6 +503,18 @@ function render(data) {
 
   const gitBranch = getGitBranch(cwd);
 
+  // Reasoning effort — present only when the current model supports it. Reflects
+  // the live session value (including mid-session /effort changes). "ultra"/
+  // ultracode is not a distinct level here; Claude Code reports it as "xhigh".
+  const effortLevel = typeof (data.effort || {}).level === "string" ? data.effort.level : null;
+  const effortLevels = cfg("colors.effort_levels", {
+    low:    [[238, 212, 141], [243, 225, 175]],
+    medium: [[183, 189, 248], [205, 209, 250]],
+    high:   [[120, 171, 244], [120, 171, 244]],
+    xhigh:  [[180, 150, 240], [205, 175, 250]],
+    max:    [[240, 140, 140], [240, 140, 140]],
+  });
+
   const ctx = data.context_window || {};
   const pct = Math.min(Math.round(ctx.used_percentage || 0), 100);
   const ctxSize = ctx.context_window_size || 0;
@@ -544,7 +597,7 @@ function render(data) {
       + content + RST + bgC(...b) + " " + RST + fgC(...b) + PL_RIGHT;
     pills += gap + pillStr;
     const pillW = visLen(pillStr);
-    const centered = label ? label.padStart(Math.floor((pillW + label.length) / 2)).padEnd(pillW) : " ".repeat(pillW);
+    const centered = label ? label.padStart(Math.ceil((pillW + label.length) / 2)).padEnd(pillW) : " ".repeat(pillW);
     labels += gap + LABEL_COLOR + centered + RST;
   }
 
@@ -561,6 +614,16 @@ function render(data) {
     if (p) segments.push({ order: p.order || 1, build: () => {
       addPill(BOLD + gradient(modelName, themeGrad[0], themeGrad[1]) + RST + bgC(...BG_PILL), p.label || "MODEL");
     }});
+  }
+
+  { // Reasoning effort (only when the model reports it)
+    const p = pillCfg("effort");
+    if (p && effortLevel) {
+      const stops = effortLevels[effortLevel] || effortLevels.high || [[200, 200, 230], [240, 240, 255]];
+      segments.push({ order: p.order || 2, build: () => {
+        addPill(BOLD + gradient(effortLevel, stops[0], stops[1] || stops[0]) + RST + bgC(...BG_PILL), p.label || "EFFORT");
+      }});
+    }
   }
 
   { // Path

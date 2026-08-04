@@ -12,12 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Prismatic — Claude Code Status Line">
 <meta property="og:description" content="A truecolor, highly customizable, zero-dependency status line for Claude Code — with a live visual config editor.">
-<meta property="og:image" content="https://xyzelias.github.io/prismatic-claude-statusline/assets/social-preview.png?v=1.1">
+<meta property="og:image" content="https://xyzelias.github.io/prismatic-claude-statusline/assets/social-preview.png?v=1.2">
 <meta property="og:url" content="https://xyzelias.github.io/prismatic-claude-statusline/config-editor.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Prismatic — Claude Code Status Line">
 <meta name="twitter:description" content="A truecolor, highly customizable status line for Claude Code — with a live visual config editor.">
-<meta name="twitter:image" content="https://xyzelias.github.io/prismatic-claude-statusline/assets/social-preview.png?v=1.1">
+<meta name="twitter:image" content="https://xyzelias.github.io/prismatic-claude-statusline/assets/social-preview.png?v=1.2">
 <meta name="theme-color" content="#9b8cff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2340e0d0'/%3E%3Cstop offset='0.5' stop-color='%239b8cff'/%3E%3Cstop offset='1' stop-color='%23ffc658'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23161620'/%3E%3Crect x='6' y='12' width='20' height='8' rx='3' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
@@ -76,8 +76,13 @@ body{
   font-size:13px;line-height:1.7;white-space:pre;text-align:center;
   padding:16px 12px;border-radius:10px;
   background:radial-gradient(120% 140% at 50% 0%, #15151f, #0a0a0e);
-  border:1px solid var(--border);overflow-x:auto;
+  border:1px solid var(--border);overflow:hidden;
 }
+/* The preview scales down to fit its box instead of scrolling, so any pill
+   combination stays fully visible at any window width. The outer box is sized
+   to the scaled result so it takes up no more room than it actually shows. */
+#preview-fit{display:inline-block;overflow:hidden}
+#preview-grid{display:inline-block;transform-origin:0 0}
 
 /* ── Main content ── */
 .main{padding:32px;max-width:1100px;margin:0 auto}
@@ -243,6 +248,13 @@ input[type=color]::-webkit-color-swatch{border:none;border-radius:2px}
         <option value="haiku">Haiku</option>
         <option value="fable">Fable</option>
       </select>
+      <select id="pv-effort" onchange="renderPreview()" title="Preview effort level">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="xhigh" selected>Xhigh</option>
+        <option value="max">Max</option>
+      </select>
       <label class="pv-slider-label" title="Simulated usage percentage for progress bars">Usage
         <input type="range" id="pv-usage" min="0" max="100" value="42" oninput="document.getElementById('pv-usage-val').textContent=this.value+'%';renderPreview()">
         <span id="pv-usage-val">42%</span>
@@ -322,6 +334,10 @@ input[type=color]::-webkit-color-swatch{border:none;border-radius:2px}
         <div id="model-themes"></div>
       </div>
       <div class="card">
+        <div class="card-title">Effort Levels <span class="info" data-tip="Color for each reasoning-effort level — a light two-color gradient applied to the level name.">i</span></div>
+        <div id="effort-levels"></div>
+      </div>
+      <div class="card">
         <div class="card-title">Thresholds <span class="info" data-tip="Progress bar colors based on percentage filled.">i</span></div>
         <div id="thresholds"></div>
       </div>
@@ -365,10 +381,10 @@ input[type=color]::-webkit-color-swatch{border:none;border-radius:2px}
 <div class="toast" id="toast"></div>
 
 <script>
-const DEFAULTS={style:"unicode",show_labels:true,path_segments:2,frame:{enabled:true,top_left:"\u256d",top_right:"\u256e",bot_left:"\u2570",bot_right:"\u256f",horizontal:"\u2500",vertical:"\u2502"},pills:{model:{enabled:true,label:"MODEL",order:1},path:{enabled:true,label:"PATH",order:2},branch:{enabled:true,label:"BRANCH",order:3},context:{enabled:true,label:"CONTEXT",order:4,bar_width:10},rate:{enabled:true,label:"USAGE",order:5,bar_width:10,show_seven_day:false},diff:{enabled:true,label:"DIFF",order:6},cost:{enabled:true,label:"COST",order:7},time:{enabled:true,label:"TIME",order:8}},colors:{pill_bg:[58,62,72],frame:[120,120,138],label:[120,120,138],dim:[200,185,175],path:[120,200,255],branch:[180,160,255],time:[130,210,255],diff_add:[60,255,110],diff_sep:[70,95,90],diff_rm:[255,75,75],cost_grad:[[255,220,60],[255,170,30]],model_themes:{opus:[[175,100,255],[255,120,230]],sonnet:[[40,230,160],[120,255,180]],haiku:[[255,140,60],[255,90,140]],fable:[[64,224,208],[255,198,88]],fallback:[[200,200,230],[240,240,255]]},thresholds:[{below:40,color:[50,255,160]},{below:65,color:[200,255,50]},{below:80,color:[255,210,30]},{below:92,color:[255,120,30]},{below:101,color:[255,50,50]}]}};
+const DEFAULTS={style:"unicode",show_labels:true,path_segments:2,frame:{enabled:true,top_left:"\u256d",top_right:"\u256e",bot_left:"\u2570",bot_right:"\u256f",horizontal:"\u2500",vertical:"\u2502"},pills:{model:{enabled:true,label:"MODEL",order:1},effort:{enabled:true,label:"EFFORT",order:2},path:{enabled:true,label:"PATH",order:3},branch:{enabled:true,label:"BRANCH",order:4},context:{enabled:true,label:"CONTEXT",order:5,bar_width:10},rate:{enabled:true,label:"USAGE",order:6,bar_width:10,show_seven_day:false},diff:{enabled:true,label:"DIFF",order:7},cost:{enabled:true,label:"COST",order:8},time:{enabled:true,label:"TIME",order:9}},colors:{pill_bg:[58,62,72],frame:[120,120,138],label:[120,120,138],dim:[200,185,175],path:[120,200,255],branch:[180,160,255],time:[130,210,255],diff_add:[60,255,110],diff_sep:[70,95,90],diff_rm:[255,75,75],cost_grad:[[255,220,60],[255,170,30]],effort_levels:{low:[[238,212,141],[243,225,175]],medium:[[183,189,248],[205,209,250]],high:[[120,171,244],[120,171,244]],xhigh:[[180,150,240],[205,175,250]],max:[[240,140,140],[240,140,140]]},model_themes:{opus:[[175,100,255],[255,120,230]],sonnet:[[40,230,160],[120,255,180]],haiku:[[255,140,60],[255,90,140]],fable:[[64,224,208],[255,198,88]],fallback:[[200,200,230],[240,240,255]]},thresholds:[{below:40,color:[50,255,160]},{below:65,color:[200,255,50]},{below:80,color:[255,210,30]},{below:92,color:[255,120,30]},{below:101,color:[255,50,50]}]}};
 const STYLE_CHARS={nerd:{left:"\ue0b6",right:"\ue0b4"},unicode:{left:"\u2590",right:"\u258c"},ascii:{left:"[",right:"]"}};
-const PILL_KEYS=["model","path","branch","context","rate","diff","cost","time"];
-const PILL_INFO={model:"Shows the active Claude model name with a colored gradient.",path:"Current working directory, truncated to the configured depth.",branch:"Current Git branch of the working directory. Automatically hidden when the directory is not inside a Git repository.",context:"How much of the context window is used, with a progress bar.",rate:"Subscription usage (Claude Pro/Max): 5-hour rate-limit percentage and reset time. Automatically hidden on API / pay-per-use plans, which receive no rate-limit data.",diff:"Lines added and removed in the current session.",cost:"Estimated cost of the current session (client-side estimate).",time:"How long the current session has been running."};
+const PILL_KEYS=["model","effort","path","branch","context","rate","diff","cost","time"];
+const PILL_INFO={model:"Shows the active Claude model name with a colored gradient.",effort:"Current reasoning-effort level (low/medium/high/xhigh/max), colored per level. Automatically hidden when the model does not support the effort parameter.",path:"Current working directory, truncated to the configured depth.",branch:"Current Git branch of the working directory. Automatically hidden when the directory is not inside a Git repository.",context:"How much of the context window is used, with a progress bar.",rate:"Subscription usage (Claude Pro/Max): 5-hour rate-limit percentage and reset time. Automatically hidden on API / pay-per-use plans, which receive no rate-limit data.",diff:"Lines added and removed in the current session.",cost:"Estimated cost of the current session (client-side estimate).",time:"How long the current session has been running."};
 const COLOR_FIELDS=[["colors.pill_bg","Pill BG","Background color of all pill segments."],["colors.frame","Frame","Border frame color."],["colors.label","Labels","Label text color below pills."],["colors.dim","Dim text","Secondary text (units, separators)."],["colors.path","Path","Directory path text color."],["colors.branch","Branch","Git branch text color."],["colors.time","Time","Session duration text color."],["colors.diff_add","Diff +","Added lines color."],["colors.diff_sep","Diff sep","Separator between +/-."],["colors.diff_rm","Diff −","Removed lines color."]];
 
 let state=JSON.parse(JSON.stringify(DEFAULTS));
@@ -414,6 +430,15 @@ function buildThemes(){
   for(const[name,grad]of Object.entries(state.colors.model_themes)){
     const d=document.createElement("div");d.className="grad";
     d.innerHTML=`<span class="label">${labels[name]||name}</span><input type="color" value="${rgbHex(grad[0])}" onchange="state.colors.model_themes['${name}'][0]=hexRgb(this.value);update()"><span class="arrow">\u2192</span><input type="color" value="${rgbHex(grad[1])}" onchange="state.colors.model_themes['${name}'][1]=hexRgb(this.value);update()">`;
+    el.appendChild(d);
+  }
+}
+
+function buildEffortLevels(){
+  const el=document.getElementById("effort-levels");el.innerHTML="";
+  for(const[name,grad]of Object.entries(state.colors.effort_levels)){
+    const d=document.createElement("div");d.className="grad";
+    d.innerHTML=`<span class="label">${name}</span><input type="color" value="${rgbHex(grad[0])}" onchange="state.colors.effort_levels['${name}'][0]=hexRgb(this.value);update()"><span class="arrow">\u2192</span><input type="color" value="${rgbHex(grad[1])}" onchange="state.colors.effort_levels['${name}'][1]=hexRgb(this.value);update()">`;
     el.appendChild(d);
   }
 }
@@ -465,13 +490,14 @@ function renderPreview(){
 
   // Read preview controls
   const pvModel=document.getElementById("pv-model").value;
+  const pvEffort=document.getElementById("pv-effort").value;
   const pvUsage=+document.getElementById("pv-usage").value;
 
   const modelNames={opus:"Claude Opus 4.8 (1M)",sonnet:"Claude Sonnet 4.6",haiku:"Claude Haiku 4.5",fable:"Claude Fable 5"};
   const fullPath=["~","dev","my-project","src","components"];
   const nSeg=s.path_segments;
   const demoPath=fullPath.length>nSeg?"\u2026/"+fullPath.slice(-nSeg).join("/"):fullPath.join("/");
-  const demo={model:modelNames[pvModel]||modelNames.opus,path:demoPath,branch:"main",pct:pvUsage,ctx:"1.0M",
+  const demo={model:modelNames[pvModel]||modelNames.opus,effort:pvEffort,path:demoPath,branch:"main",pct:pvUsage,ctx:"1.0M",
     cost:1.85,time:"12m 34s",add:142,rm:38,rlPct:pvUsage,rlReset:"14:30",weekPct:Math.round(pvUsage*0.7),weekReset:"Mon"};
   const theme=s.colors.model_themes[pvModel]||s.colors.model_themes.fallback;
 
@@ -497,6 +523,7 @@ function renderPreview(){
   for(const[key,pcfg]of sorted){
     if(!pcfg.enabled)continue;const bw=pcfg.bar_width||10;const lbl=pcfg.label;
     if(key==="model")pills.push(makePill(`<b>${gradSpans(demo.model,theme[0],theme[1])}</b>`,lbl));
+    else if(key==="effort"){const el=s.colors.effort_levels[demo.effort]||s.colors.effort_levels.high;pills.push(makePill(`<b>${gradSpans(demo.effort,el[0],el[1])}</b>`,lbl))}
     else if(key==="path")pills.push(makePill(`<b><span style="color:${rgb(s.colors.path)}">${esc(demo.path)}</span></b>`,lbl));
     else if(key==="branch")pills.push(makePill(`<b><span style="color:${rgb(s.colors.branch)}">${esc(demo.branch)}</span></b>`,lbl));
     else if(key==="context"){const c=tColor(pvUsage);pills.push(makePill(`<span style="color:${rgb(c)}"><b>${pvUsage}%</b></span><span style="color:${dimC}"> / ${demo.ctx}  </span>${bar(pvUsage,bw,c)}`,lbl))}
@@ -509,7 +536,7 @@ function renderPreview(){
   const pillLine=pills.map(p=>p.html).join(" ");
   const labelParts=pills.map(p=>{
     const lbl=p.label||"";const w=p.textLen;
-    const pad=Math.max(0,w-lbl.length);const lp=Math.floor(pad/2);
+    const pad=Math.max(0,w-lbl.length);const lp=Math.ceil(pad/2);
     return`<span style="color:${labelC}">${" ".repeat(lp)}${esc(lbl)}${" ".repeat(pad-lp)}</span>`;
   });
   const labelLine=labelParts.join(" ");
@@ -526,8 +553,26 @@ function renderPreview(){
   }else{
     html+=pillLine;if(s.show_labels)html+="\n"+labelLine;
   }
-  document.getElementById("preview").innerHTML=html;
+  document.getElementById("preview").innerHTML=`<div id="preview-fit"><div id="preview-grid">${html}</div></div>`;
+  fitPreview();
 }
+
+// Shrink the preview when the status line is wider than its box, so a long
+// pill row stays fully visible instead of growing a horizontal scrollbar.
+// Scaling the whole block (rather than the font size) keeps the pill row and
+// the label row on exactly the same character grid.
+function fitPreview(){
+  const pv=document.getElementById("preview"),fit=document.getElementById("preview-fit"),
+        grid=document.getElementById("preview-grid");
+  if(!grid)return;
+  grid.style.transform="none";fit.style.width=fit.style.height="";
+  const avail=pv.clientWidth-24,w=grid.offsetWidth,h=grid.offsetHeight;
+  if(avail<=0||!w)return;
+  const sc=Math.min(1,avail/w);
+  grid.style.transform=`scale(${sc})`;
+  fit.style.width=`${Math.ceil(w*sc)}px`;fit.style.height=`${Math.ceil(h*sc)}px`;
+}
+window.addEventListener("resize",fitPreview);
 
 // ── YAML ──────────────────────────────────────────────────
 function genYaml(){
@@ -553,6 +598,11 @@ function genYaml(){
   for(const[n,gr]of Object.entries(s.colors.model_themes)){
     const yamlKey=n==="fallback"?"default":n;
     L.push(`    ${yamlKey}: ${g(gr)}`);
+  }
+  L.push("");
+  L.push("  effort_levels:");
+  for(const[n,gr]of Object.entries(s.colors.effort_levels)){
+    L.push(`    ${n}: ${g(gr)}`);
   }
   L.push("");
   L.push("  thresholds:");
@@ -596,7 +646,7 @@ function buildAll(){
   document.getElementById("show_labels").checked=state.show_labels;
   document.getElementById("frame_enabled").checked=state.frame.enabled;
   document.getElementById("path_segments").value=state.path_segments;
-  buildPills();buildColors();buildThemes();buildThresholds();
+  buildPills();buildColors();buildThemes();buildEffortLevels();buildThresholds();
 }
 
 buildAll();renderPreview();
