@@ -302,7 +302,7 @@ function buildAnatomy() {
 }
 
 // Compose the brand lockup + a centered sample status line. Shared by banner & social.
-function brandComposition(W, wordmarkY, wordmarkSize, lineOY, modelKey, modelName) {
+function brandComposition(W, wordmarkY, wordmarkSize, lineOY, modelKey, modelName, effort) {
   let s = brandDefs();
   // soft background glows
   s += `<ellipse cx="${W * 0.16}" cy="${wordmarkY - 30}" rx="${W * 0.34}" ry="220" fill="url(#glowT)"/>`;
@@ -314,7 +314,7 @@ function brandComposition(W, wordmarkY, wordmarkSize, lineOY, modelKey, modelNam
   s += `<text x="${W / 2}" y="${wordmarkY + wordmarkSize * 0.5 + 30}" ${SANS} font-size="15" text-anchor="middle" fill="rgb(120,122,140)">Highly customizable · truecolor gradients · zero dependencies</text>`;
   // centered sample status line
   const pills = makePills({
-    model: modelName, modelKey, path: "…/projects/statusline", branch: "main",
+    model: modelName, modelKey, effort, path: "…/projects/statusline", branch: "main",
     ctxPct: 42, ctxSize: "1.0M", w5: 23, reset5: "14:30",
     add: 142, rm: 38, cost: 1.85, time: "12m 34s",
   });
@@ -327,14 +327,14 @@ function brandComposition(W, wordmarkY, wordmarkSize, lineOY, modelKey, modelNam
 // ── 5) README hero banner (wide) ──
 function buildBanner() {
   const W = 1280, H = 430;
-  const inner = brandComposition(W, 150, 76, 250, "fable", "Fable 5");
+  const inner = brandComposition(W, 150, 76, 250, "fable", "Fable 5", "xhigh");
   write("banner.svg", svgDoc(W, H, inner));
 }
 
 // ── 6) Social preview (1280×640, 2:1 — GitHub "Open Graph" image) ──
 function buildSocial() {
   const W = 1280, H = 640;
-  const inner = brandComposition(W, 250, 92, 390, "opus", "Opus 4.8");
+  const inner = brandComposition(W, 250, 92, 390, "opus", "Opus 4.8", "xhigh");
   write("social-preview.svg", svgDoc(W, H, inner));
 }
 
