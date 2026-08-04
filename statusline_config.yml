@@ -22,22 +22,29 @@ pills:
     label: MODEL
     order: 1
 
+  # Reasoning effort of the current session. Auto-hides when the model does not
+  # support the effort parameter. Colored per level (colors.effort_levels).
+  effort:
+    enabled: true
+    label: EFFORT
+    order: 2
+
   path:
     enabled: true
     label: PATH
-    order: 2
+    order: 3
 
   # Current Git branch of the working directory. Auto-hides when the directory
   # is not inside a Git repository.
   branch:
     enabled: true
     label: BRANCH
-    order: 3
+    order: 4
 
   context:
     enabled: true
     label: CONTEXT
-    order: 4
+    order: 5
     bar_width: 10
 
   # Subscription usage (Claude Pro/Max). Auto-hides on API/pay-per-use plans,
@@ -45,25 +52,25 @@ pills:
   rate:
     enabled: true
     label: USAGE
-    order: 5
+    order: 6
     bar_width: 10
     show_seven_day: false   # also show the 7-day window next to the 5-hour one
 
   diff:
     enabled: true
     label: DIFF
-    order: 6
+    order: 7
 
   # Estimated cost of the CURRENT session (client-side estimate from Claude Code).
   cost:
     enabled: true
     label: COST
-    order: 7
+    order: 8
 
   time:
     enabled: true
     label: TIME
-    order: 8
+    order: 9
 
 colors:
   pill_bg: [58, 62, 72]
@@ -85,6 +92,15 @@ colors:
     haiku: [[255, 140, 60], [255, 90, 140]]
     fable: [[64, 224, 208], [255, 198, 88]]
     default: [[200, 200, 230], [240, 240, 255]]
+
+  # Per-level effort colors as [[startRGB], [endRGB]]. Repeat the same color
+  # for a flat pill, or use two for a gradient.
+  effort_levels:
+    low:    [[238, 212, 141], [243, 225, 175]]
+    medium: [[183, 189, 248], [205, 209, 250]]
+    high:   [[120, 171, 244], [120, 171, 244]]
+    xhigh:  [[180, 150, 240], [205, 175, 250]]
+    max:    [[240, 140, 140], [240, 140, 140]]
 
   # Progress-bar / percentage colors by fill level (first match wins).
   thresholds:
