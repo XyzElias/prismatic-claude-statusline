@@ -45,6 +45,15 @@ const MODEL_THEMES = {
   fable:   [[64, 224, 208], [255, 198, 88]],
   default: [[200, 200, 230], [240, 240, 255]],
 };
+// Effort level colors (mirrors colors.effort_levels in statusline_config.yml).
+// A light two-shade gradient per level.
+const EFFORT_LEVELS = {
+  low:    [[238, 212, 141], [243, 225, 175]],
+  medium: [[183, 189, 248], [205, 209, 250]],
+  high:   [[120, 171, 244], [120, 171, 244]],
+  xhigh:  [[180, 150, 240], [205, 175, 250]],
+  max:    [[240, 140, 140], [240, 140, 140]],
+};
 const THRESHOLDS = [
   { below: 40, color: [50, 255, 160] },
   { below: 65, color: [200, 255, 50] },
@@ -90,6 +99,7 @@ function makePills(o) {
   const pills = [];
   const theme = MODEL_THEMES[o.modelKey] || MODEL_THEMES.default;
   pills.push({ label: "MODEL", chars: grad(o.model, theme[0], theme[1]) });
+  if (o.effort) { const e = EFFORT_LEVELS[o.effort] || EFFORT_LEVELS.high; pills.push({ label: "EFFORT", chars: grad(o.effort, e[0], e[1]) }); }
   if (o.path) pills.push({ label: "PATH", chars: solid(o.path, PATHC, true) });
   if (o.branch) pills.push({ label: "BRANCH", chars: solid(o.branch, BRANCHC, true) });
   if (o.ctxPct != null) {
@@ -179,7 +189,7 @@ const write = (name, svg) => { fs.writeFileSync(path.join(OUT, name), svg, "utf-
 // ── 1) Hero — terminal window with a full subscriber status line ──
 function buildHero() {
   const pills = makePills({
-    model: "Fable 5", modelKey: "fable", path: "…/projects/statusline", branch: "main",
+    model: "Fable 5", modelKey: "fable", effort: "xhigh", path: "…/projects/statusline", branch: "main",
     ctxPct: 42, ctxSize: "1.0M", w5: 23, reset5: "14:30",
     add: 142, rm: 38, cost: 1.85, time: "12m 34s",
   });
@@ -254,12 +264,13 @@ function buildContextStates() {
 // ── 4) Anatomy — labeled status line + numbered legend ──
 function buildAnatomy() {
   const pills = makePills({
-    model: "Opus 4.8", modelKey: "opus", path: "…/projects/statusline", branch: "main",
+    model: "Opus 4.8", modelKey: "opus", effort: "xhigh", path: "…/projects/statusline", branch: "main",
     ctxPct: 42, ctxSize: "1.0M", w5: 23, reset5: "14:30",
     add: 142, rm: 38, cost: 1.85, time: "12m 34s",
   });
   const legend = [
     "MODEL    Active model, tinted by a per-model gradient",
+    "EFFORT   Reasoning-effort level (hidden if unsupported)",
     "PATH     Working directory (last 2 folders)",
     "BRANCH   Current Git branch (hidden outside a repo)",
     "CONTEXT  Context window used, with a color-coded bar",
@@ -274,7 +285,7 @@ function buildAnatomy() {
   const legendTop = 60 + fg.h + 26;
   const lineH = 23;
   const H = legendTop + legend.length * lineH + 6;
-  const circ = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+  const circ = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨"];
   let inner = `<text x="${CARD_M}" y="34" font-size="13" font-weight="700" fill="rgb(210,212,222)">Anatomy of the status line</text>`;
   inner += fg.svg;
   // number badges on each pill
@@ -331,7 +342,7 @@ function buildSocial() {
 // Self-contained CSS keyframes; animates on GitHub when used via <img>.
 function buildClip() {
   const pills = makePills({
-    model: "Fable 5", modelKey: "fable", path: "…/projects/statusline", branch: "main",
+    model: "Fable 5", modelKey: "fable", effort: "xhigh", path: "…/projects/statusline", branch: "main",
     ctxPct: 42, ctxSize: "1.0M", w5: 23, reset5: "14:30",
     add: 142, rm: 38, cost: 1.85, time: "12m 34s",
   });

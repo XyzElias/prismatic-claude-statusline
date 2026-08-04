@@ -20,10 +20,35 @@ jobs:
 
       - name: Smoke test — statusline renders output
         run: |
-          json='{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/a/b"},"context_window":{"used_percentage":12,"context_window_size":200000},"cost":{"total_cost_usd":0.12,"total_duration_ms":1000}}'
+          json='{"model":{"display_name":"Opus"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"/a/b"},"context_window":{"used_percentage":12,"context_window_size":200000},"cost":{"total_cost_usd":0.12,"total_duration_ms":1000}}'
           out=$(printf '%s' "$json" | node statusline.js)
           if [ -z "$out" ]; then echo "::error::statusline.js produced no output"; exit 1; fi
           printf '%s' "$out" | head -c 200
+
+      - name: Segments that lack their data field stay hidden
+        run: |
+          with='{"model":{"display_name":"Opus"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"/a/b"}}'
+          without='{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/a/b"}}'
+          a=$(printf '%s' "$with"    | node statusline.js | sed 's/\x1b\[[0-9;]*m//g')
+          b=$(printf '%s' "$without" | node statusline.js | sed 's/\x1b\[[0-9;]*m//g')
+          case "$a" in *xhigh*) ;; *) echo "::error::EFFORT pill missing when effort.level is present"; exit 1;; esac
+          case "$b" in *EFFORT*|*xhigh*) echo "::error::EFFORT pill rendered although effort is absent"; exit 1;; *) ;; esac
+
+      - name: Bundled config matches the built-in default
+        run: |
+          node -e '
+            const fs = require("fs");
+            const src = fs.readFileSync("statusline.js", "utf-8");
+            eval(src.slice(src.indexOf("function parseYaml"), src.indexOf("// ─── Config ───")));
+            const tpl = src.match(/const DEFAULT_CFG = `([\s\S]*?)\n`;/)[1];
+            const a = JSON.stringify(parseYaml(tpl), null, 1);
+            const b = JSON.stringify(parseYaml(fs.readFileSync("statusline_config.yml", "utf-8")), null, 1);
+            if (a !== b) {
+              console.error("::error::statusline_config.yml and DEFAULT_CFG in statusline.js have drifted apart");
+              process.exit(1);
+            }
+            console.log("DEFAULT_CFG and statusline_config.yml parse identically");
+          '
 
       - name: README images are in sync
         run: |

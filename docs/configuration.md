@@ -62,6 +62,7 @@ pills:
 | Key | Shows | Extra options |
 |-----|-------|---------------|
 | `model` | Model name with a per-model gradient | — |
+| `effort` | Reasoning-effort level of the session | — (auto-hides when the model has no effort parameter) |
 | `path` | Working directory | controlled by top-level `path_segments` |
 | `branch` | Current Git branch | — (auto-hides outside a Git repository) |
 | `context` | Context-window usage + bar | `bar_width` |
@@ -76,6 +77,8 @@ pills:
 > **About the BRANCH pill:** it shows the current Git branch of your working directory (or a short commit hash when in detached-HEAD state). It reads `.git/HEAD` directly — no `git` executable required, no latency — and works inside worktrees and submodules. When the directory isn't part of a Git repository, the pill simply doesn't show.
 
 > **About the USAGE pill:** it only appears for Claude **Pro/Max** subscribers, because Claude Code only sends rate-limit data to subscribers. On API / pay-per-use plans the pill simply doesn't show — no configuration needed. See [Why no monthly-budget pill](../README.md#why-no-monthly-budget-pill) for the reasoning.
+
+> **About the EFFORT pill:** it shows the current reasoning-effort level of the session (`low`, `medium`, `high`, `xhigh`, or `max`) — the live value, so it updates when you change it with `/effort`. Each level has its own color (see [Effort levels](#effort-levels)). It auto-hides when the current model doesn't support the effort parameter. Note: Ultracode is not a distinct level here — Claude Code reports it as `xhigh`.
 
 ---
 
@@ -112,6 +115,21 @@ The model name is drawn with a two-color gradient, matched to the model by a sub
 ```
 
 Each theme is `[[startR,G,B], [endR,G,B]]`. Add your own key for any model name you use; `default` is the fallback.
+
+### Effort levels
+
+The **EFFORT** pill gives each reasoning-effort level its own color.
+
+```yaml
+  effort_levels:
+    low:    [[238, 212, 141], [243, 225, 175]]   # soft sand
+    medium: [[183, 189, 248], [205, 209, 250]]   # soft periwinkle
+    high:   [[120, 171, 244], [120, 171, 244]]   # soft blue    — flat
+    xhigh:  [[180, 150, 240], [205, 175, 250]]   # soft violet
+    max:    [[240, 140, 140], [240, 140, 140]]   # soft coral   — flat
+```
+
+Each level is `[[startR,G,B], [endR,G,B]]`, drawn as a static gradient from start to end. Use the same color twice (as `high` and `max` do above) for a flat, gradient-free pill.
 
 ### Thresholds
 
@@ -171,7 +189,11 @@ pills:
     label: CONTEXT
     order: 2
     bar_width: 12
+  effort:
+    enabled: false
   path:
+    enabled: false
+  branch:
     enabled: false
   rate:
     enabled: false

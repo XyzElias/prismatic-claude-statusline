@@ -115,7 +115,7 @@ You can test the script without Claude Code by piping it a sample of the JSON Cl
 **macOS / Linux / Git Bash:**
 
 ```bash
-echo '{"model":{"id":"claude-opus-4-8","display_name":"Opus 4.8"},"workspace":{"current_dir":"/home/me/projects/demo"},"context_window":{"used_percentage":42,"context_window_size":1000000},"cost":{"total_cost_usd":1.85,"total_lines_added":142,"total_lines_removed":38,"total_duration_ms":754000}}' | node ~/.claude/statusline.js
+echo '{"model":{"id":"claude-opus-4-8","display_name":"Opus 4.8"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"/home/me/projects/demo"},"context_window":{"used_percentage":42,"context_window_size":1000000},"cost":{"total_cost_usd":1.85,"total_lines_added":142,"total_lines_removed":38,"total_duration_ms":754000}}' | node ~/.claude/statusline.js
 ```
 
 You should see the framed, colored status line printed to your terminal. If you do, Claude Code will too.
@@ -126,7 +126,7 @@ If something's off, head to [Troubleshooting](troubleshooting.md).
 
 To update later, just download `statusline.js` again (Step 1) — it replaces the old one. Your `statusline_config.yml` is left untouched, so your customizations survive.
 
-If a new release adds a segment or color (for example the **BRANCH** pill added in v1.1), the script **migrates your config for you**: on its next run it inserts only the new keys — with their defaults and explanatory comments — directly into your existing file, without changing a single line you already have. The migration is idempotent, so it's safe to update as often as you like. After updating, open the [visual editor](https://xyzelias.github.io/prismatic-claude-statusline/config-editor.html) if you'd like to tweak the new segment.
+If a new release adds a segment or color (for example the **EFFORT** pill added in v1.2, or **BRANCH** in v1.1), the script **migrates your config for you**: on its next run it inserts only the new keys — with their defaults and explanatory comments — directly into your existing file, without changing a single line you already have. The migration is idempotent, so it's safe to update as often as you like. After updating, open the [visual editor](https://xyzelias.github.io/prismatic-claude-statusline/config-editor.html) if you'd like to tweak the new segment.
 
 ## Uninstalling
 
