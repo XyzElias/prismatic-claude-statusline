@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg?v=1.2" alt="Prismatic — a truecolor, highly customizable status line for Claude Code" width="100%">
+<img src="assets/banner.svg?v=1.2.1" alt="Prismatic — a truecolor, highly customizable status line for Claude Code" width="100%">
 
 # Prismatic — Claude Code Status Line
 
